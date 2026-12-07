@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  background: #f8fafc;
+  color: #0f172a;
+  transition: background-color 200ms ease-out, color 200ms ease-out;
+}
+
+html.dark body {
+  background: #111827;
+  color: #f3f4f6;
+}
+
+:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+html.dark :focus-visible {
+  outline-color: #6366f1;
+}
+
+input[type="range"] {
+  accent-color: #4f46e5;
+}
+
+html.dark input[type="range"] {
+  accent-color: #6366f1;
+}
+
+@keyframes ssFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ssPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ssSlideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ssSlideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-ss-fade {
+  animation: ssFadeIn 200ms ease-out both;
+}
+
+.animate-ss-pop {
+  animation: ssPopIn 200ms ease-out both;
+}
+
+.animate-ss-slide-left {
+  animation: ssSlideFromLeft 200ms ease-out both;
+}
+
+.animate-ss-slide-right {
+  animation: ssSlideFromRight 200ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+
+  .animate-ss-fade,
+  .animate-ss-pop,
+  .animate-ss-slide-left,
+  .animate-ss-slide-right {
+    animation: none;
+  }
+}
