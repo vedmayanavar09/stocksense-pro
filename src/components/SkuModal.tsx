@@ -1,8 +1,9 @@
 "use client";
 
 import { AlertCircle, Trash2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SkuItem } from "@/lib/types";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 import { type SkuDraft, validateSkuDraft } from "@/lib/validation";
 
 interface SkuModalProps {
@@ -48,6 +49,7 @@ function toDraft(item: SkuItem | null): SkuDraft {
 export function SkuModal({ open, initialSku, existingSkus, onClose, onSave, onDelete }: SkuModalProps) {
   const [draft, setDraft] = useState<SkuDraft>(() => toDraft(initialSku));
   const [errors, setErrors] = useState<string[]>([]);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (open) {
@@ -56,14 +58,7 @@ export function SkuModal({ open, initialSku, existingSkus, onClose, onSave, onDe
     }
   }, [open, initialSku]);
 
-  useEffect(() => {
-    if (!open) return;
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [open, onClose]);
+  useDialogFocus(open, dialogRef, onClose);
 
   if (!open) return null;
 
@@ -90,9 +85,11 @@ export function SkuModal({ open, initialSku, existingSkus, onClose, onSave, onDe
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="sku-modal-title"
+        tabIndex={-1}
         className="animate-ss-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#374151] dark:bg-[#1F2937] sm:p-6"
       >
         <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-4 dark:border-[#374151]">
@@ -110,7 +107,7 @@ export function SkuModal({ open, initialSku, existingSkus, onClose, onSave, onDe
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-slate-500 transition-colors duration-200 ease-out hover:bg-slate-100 hover:text-slate-900 motion-reduce:transition-none dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+            className="rounded-lg p-1.5 text-slate-500 transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:bg-slate-100 hover:text-slate-900 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
@@ -268,7 +265,7 @@ export function SkuModal({ open, initialSku, existingSkus, onClose, onSave, onDe
                 <button
                   type="button"
                   onClick={() => onDelete(initialSku.id)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 transition-colors duration-200 ease-out hover:bg-red-100 motion-reduce:transition-none dark:border-red-900 dark:bg-red-950/60 dark:text-red-300 dark:hover:bg-red-900/60"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:bg-red-100 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300 dark:hover:bg-red-900/60"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden />
                   Delete SKU
@@ -279,13 +276,13 @@ export function SkuModal({ open, initialSku, existingSkus, onClose, onSave, onDe
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg border border-[#E2E8F0] px-4 py-2 text-sm font-medium text-[#0F172A] transition-colors duration-200 ease-out hover:bg-slate-50 motion-reduce:transition-none dark:border-[#374151] dark:text-[#F3F4F6] dark:hover:bg-gray-800"
+                className="rounded-lg border border-[#E2E8F0] px-4 py-2 text-sm font-medium text-[#0F172A] transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-[#374151] dark:text-[#F3F4F6] dark:hover:border-gray-500 dark:hover:bg-gray-800"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 ease-out hover:bg-indigo-700 motion-reduce:transition-none dark:bg-[#6366F1] dark:hover:bg-indigo-500"
+                className="rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:bg-indigo-700 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:bg-[#6366F1] dark:hover:bg-indigo-500"
               >
                 {isEdit ? "Save Changes" : "Add SKU"}
               </button>

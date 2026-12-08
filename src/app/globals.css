@@ -53,7 +53,7 @@ html.dark input[type="range"] {
 @keyframes ssPopIn {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
+    transform: translateY(-4px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -83,20 +83,109 @@ html.dark input[type="range"] {
   }
 }
 
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kpiEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes kpiCascade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-kpi-cascade {
+  animation: kpiCascade 460ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-kpi-enter {
+  animation: kpiEnter 350ms cubic-bezier(0.16, 1, 0.3, 1) 0ms backwards;
+}
+
+.kpi-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(79, 70, 229, 0.08),
+    transparent 70%
+  );
+}
+
+html.dark .kpi-spotlight::before {
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(99, 102, 241, 0.14),
+    transparent 70%
+  );
+}
+
+.kpi-spotlight:hover::before {
+  opacity: 1;
+}
+
+.animate-fade-up-in {
+  animation: fadeUpIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-tab-fade {
+  animation: tabFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 .animate-ss-fade {
   animation: ssFadeIn 200ms ease-out both;
 }
 
 .animate-ss-pop {
-  animation: ssPopIn 200ms ease-out both;
+  animation: ssPopIn 180ms ease-out both;
 }
 
 .animate-ss-slide-left {
-  animation: ssSlideFromLeft 200ms ease-out both;
+  animation: ssSlideFromLeft 180ms ease-out both;
 }
 
 .animate-ss-slide-right {
-  animation: ssSlideFromRight 200ms ease-out both;
+  animation: ssSlideFromRight 180ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -104,10 +193,19 @@ html.dark input[type="range"] {
     transition: none;
   }
 
+  .animate-kpi-cascade,
+  .animate-kpi-enter,
+  .animate-fade-up-in,
+  .animate-tab-fade,
   .animate-ss-fade,
   .animate-ss-pop,
   .animate-ss-slide-left,
   .animate-ss-slide-right {
     animation: none;
+  }
+
+  .kpi-spotlight::before {
+    display: none;
+    transition: none;
   }
 }

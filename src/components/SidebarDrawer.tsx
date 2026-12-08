@@ -12,9 +12,10 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useRef } from "react";
 import { formatINR } from "@/lib/format";
 import type { Dataset } from "@/lib/types";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 
 export type NavTabId = "overview" | "simulator" | "optimizer" | "rescue";
 
@@ -45,14 +46,8 @@ export function SidebarDrawer({
   onDownloadSample,
   onResetDataset,
 }: SidebarDrawerProps) {
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  const drawerRef = useRef<HTMLElement>(null);
+  useDialogFocus(open, drawerRef, onClose);
 
   if (!open) return null;
 
@@ -91,9 +86,11 @@ export function SidebarDrawer({
       }}
     >
       <aside
+        ref={drawerRef}
         role="dialog"
         aria-modal="true"
         aria-label="Workspace navigation and engine reference"
+        tabIndex={-1}
         className="animate-ss-slide-left flex h-full w-full max-w-sm flex-col border-r border-[#E2E8F0] bg-white shadow-2xl dark:border-[#374151] dark:bg-[#1F2937]"
       >
         <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4 dark:border-[#374151]">
@@ -107,7 +104,7 @@ export function SidebarDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close workspace menu"
-            className="rounded-lg p-1.5 text-slate-500 transition-colors duration-200 ease-out hover:bg-slate-100 hover:text-slate-900 motion-reduce:transition-none dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+            className="rounded-lg p-1.5 text-slate-500 transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:bg-slate-100 hover:text-slate-900 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
@@ -164,7 +161,7 @@ export function SidebarDrawer({
                       onSelectTab(item.id);
                       onClose();
                     }}
-                    className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors duration-200 ease-out motion-reduce:transition-none ${
+                    className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 ${
                       active
                         ? "bg-[#4F46E5] text-white dark:bg-[#6366F1]"
                         : "text-[#0F172A] hover:bg-slate-100 dark:text-[#F3F4F6] dark:hover:bg-gray-700"
@@ -209,7 +206,7 @@ export function SidebarDrawer({
                   onClose();
                   onTriggerUpload();
                 }}
-                className="inline-flex w-full items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] transition-colors duration-200 ease-out hover:bg-slate-50 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:bg-gray-800"
+                className="inline-flex w-full items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:border-gray-500 dark:hover:bg-gray-800"
               >
                 <Upload className="h-4 w-4 text-[#4F46E5] dark:text-indigo-400" aria-hidden />
                 Upload CSV
@@ -220,7 +217,7 @@ export function SidebarDrawer({
                   onDownloadSample();
                   onClose();
                 }}
-                className="inline-flex w-full items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] transition-colors duration-200 ease-out hover:bg-slate-50 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:bg-gray-800"
+                className="inline-flex w-full items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:border-gray-500 dark:hover:bg-gray-800"
               >
                 <Download className="h-4 w-4 text-[#4F46E5] dark:text-indigo-400" aria-hidden />
                 Download Sample CSV
@@ -232,7 +229,7 @@ export function SidebarDrawer({
                   onResetDataset();
                   onClose();
                 }}
-                className="inline-flex w-full items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] transition-colors duration-200 ease-out hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:bg-gray-800"
+                className="inline-flex w-full items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#0F172A] transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:border-gray-500 dark:hover:bg-gray-800"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden />
                 Reset Dataset

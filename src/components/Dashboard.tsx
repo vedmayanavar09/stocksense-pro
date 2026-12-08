@@ -6,10 +6,10 @@ import { DEFAULT_BUDGET, getDataset } from "@/lib/datasets";
 import { analyzePortfolio, buildRescuePlans, optimizeReorder, summarize } from "@/lib/engine";
 import { loadAppState, saveAppState } from "@/lib/storage";
 import type { DatasetId, SkuItem } from "@/lib/types";
-import { deferredToCsv, parseSkuCsv, purchaseOrderToCsv, skusToCsv } from "@/lib/validation";
+import { deferredToCsv, parseSkuCsv, purchaseOrderToCsv, skusToCsv, validateCsvFileSize } from "@/lib/validation";
 import { type KpiCardKey, KpiRow } from "./KpiRow";
 import { OptimizerTab } from "./OptimizerTab";
-import { type OverviewBucket, OverviewTab } from "./OverviewTab";
+import { type OverviewBucket, OverviewTab, type OverviewViewMode } from "./OverviewTab";
 import { type RescueMarkdownOverride, RescueTab } from "./RescueTab";
 import type { NavTabId } from "./SidebarDrawer";
 import { SimulatorPanel } from "./SimulatorPanel";
@@ -64,6 +64,7 @@ export function Dashboard() {
   const [demandPct, setDemandPct] = useState(0);
   const [leadDelay, setLeadDelay] = useState(0);
   const [activeTab, setActiveTab] = useState<NavTabId>("overview");
+  const [overviewView, setOverviewView] = useState<OverviewViewMode>("analytics");
   const [overviewBucket, setOverviewBucket] = useState<OverviewBucket>("all");
   const [activeKpiDrawer, setActiveKpiDrawer] = useState<KpiCardKey | null>(null);
 
@@ -205,6 +206,11 @@ export function Dashboard() {
   async function handleUpload(file: File) {
     setCsvErrors([]);
     setNotice(null);
+    const sizeError = validateCsvFileSize(file.size, file.name);
+    if (sizeError) {
+      setCsvErrors([sizeError]);
+      return;
+    }
     try {
       const text = await file.text();
       const result = parseSkuCsv(text);
@@ -289,6 +295,8 @@ export function Dashboard() {
         inventoryValue={kpis.inventoryValue}
         activeTab={activeTab}
         simulatorActive={simulatorActive}
+        demandPct={demandPct}
+        leadDelay={leadDelay}
         analyses={analyses}
         optimizer={optimizer}
         rescues={rescues}
@@ -307,6 +315,7 @@ export function Dashboard() {
         {csvErrors.length > 0 && (
           <div
             role="alert"
+            aria-live="polite"
             className="animate-ss-fade rounded-2xl border border-red-200 border-l-4 border-l-red-500 bg-white p-4 text-sm text-[#0F172A] shadow-card dark:border-[#374151] dark:border-l-red-500 dark:bg-[#1F2937] dark:text-[#F3F4F6]"
           >
             <div className="flex items-start justify-between gap-3">
@@ -341,6 +350,7 @@ export function Dashboard() {
         {notice && (
           <div
             role="status"
+            aria-live="polite"
             className="animate-ss-fade flex items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] border-l-4 border-l-[#4F46E5] bg-white px-4 py-3 text-sm text-[#0F172A] shadow-card dark:border-[#374151] dark:border-l-[#6366F1] dark:bg-[#1F2937] dark:text-[#F3F4F6]"
           >
             <div className="flex items-center gap-2">
@@ -373,7 +383,11 @@ export function Dashboard() {
                 </span>
               )}
               {simulatorActive && (
-                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-900/60 dark:text-amber-200">
+                <span
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-900/60 dark:text-amber-200"
+                >
                   Simulated ({demandPct > 0 ? `+${demandPct}%` : `${demandPct}%`} demand, +{leadDelay}d delay)
                 </span>
               )}
@@ -384,6 +398,7 @@ export function Dashboard() {
         </section>
 
         <KpiRow
+          datasetId={activeDatasetId}
           kpis={kpis}
           activeDrawer={activeKpiDrawer}
           onSelectCard={setActiveKpiDrawer}
@@ -392,13 +407,15 @@ export function Dashboard() {
           optimizer={optimizer}
           onJumpToOverviewLowStock={() => {
             setActiveTab("overview");
+            setOverviewView("table");
             setOverviewBucket("low-stock");
             scrollIntoViewTarget("overview-sku-table");
           }}
           onJumpToOverviewAll={() => {
             setActiveTab("overview");
+            setOverviewView("table");
             setOverviewBucket("all");
-            scrollIntoViewTarget();
+            scrollIntoViewTarget("overview-sku-table");
           }}
           onJumpToRescue={() => {
             setActiveTab("rescue");
@@ -413,7 +430,8 @@ export function Dashboard() {
         <div ref={workspaceRef} className="scroll-mt-28 space-y-5 pt-1">
           <header
             key={`header-${activeTab}`}
-            className="animate-ss-fade mx-auto max-w-2xl text-center"
+            style={{ animationDelay: "0ms" }}
+            className="animate-tab-fade mx-auto max-w-2xl text-center"
           >
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4F46E5] dark:text-indigo-400">
               Active Workspace
@@ -424,10 +442,12 @@ export function Dashboard() {
             <p className="mt-1 text-sm text-slate-500 dark:text-gray-400">{featureMeta.subtitle}</p>
           </header>
 
-          <div key={activeTab} className="animate-ss-fade">
+          <div key={activeTab} style={{ animationDelay: "0ms" }} className="animate-tab-fade">
             {activeTab === "overview" && (
               <OverviewTab
                 analyses={analyses}
+                view={overviewView}
+                onViewChange={setOverviewView}
                 bucket={overviewBucket}
                 onBucketChange={setOverviewBucket}
                 onEditSku={openEditModal}

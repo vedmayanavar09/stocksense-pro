@@ -1,15 +1,17 @@
 "use client";
 
 import { AlertTriangle, ArrowRight, ChevronRight, IndianRupee, Package, ShieldCheck, X } from "lucide-react";
-import { useEffect } from "react";
+import { useRef } from "react";
 import { formatDays, formatINR, formatQty } from "@/lib/format";
-import type { ExpiryRescuePlan, KpiSummary, OptimizerResult, SkuAnalysis } from "@/lib/types";
+import type { DatasetId, ExpiryRescuePlan, KpiSummary, OptimizerResult, SkuAnalysis } from "@/lib/types";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 import { NearExpiryBadge, StatusPill } from "./StatusPill";
 import { MetricTooltip } from "./Tooltip";
 
 export type KpiCardKey = "inventory" | "alerts" | "risk" | "profit";
 
 interface KpiRowProps {
+  datasetId: DatasetId;
   kpis: KpiSummary;
   activeDrawer: KpiCardKey | null;
   onSelectCard: (key: KpiCardKey | null) => void;
@@ -23,6 +25,7 @@ interface KpiRowProps {
 }
 
 export function KpiRow({
+  datasetId,
   kpis,
   activeDrawer,
   onSelectCard,
@@ -34,14 +37,8 @@ export function KpiRow({
   onJumpToRescue,
   onJumpToOptimizer,
 }: KpiRowProps) {
-  useEffect(() => {
-    if (!activeDrawer) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onSelectCard(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [activeDrawer, onSelectCard]);
+  const drawerRef = useRef<HTMLElement>(null);
+  useDialogFocus(activeDrawer !== null, drawerRef, () => onSelectCard(null));
 
   const cards: Array<{
     key: KpiCardKey;
@@ -116,40 +113,50 @@ export function KpiRow({
 
   return (
     <>
-      <section aria-label="KPI summary" className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map((card) => {
+      <section key={datasetId} aria-label="KPI summary" className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map((card, index) => {
           const Icon = card.icon;
           const selected = activeDrawer === card.key;
           return (
-            <button
-              key={card.key}
-              type="button"
-              onClick={() => onSelectCard(selected ? null : card.key)}
-              aria-expanded={selected}
-              className={`group rounded-2xl border border-[#E2E8F0] border-l-4 bg-white p-4 text-left shadow-card transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-gray-500 ${card.accent} ${
-                selected ? "ring-2 ring-[#4F46E5] dark:ring-[#6366F1]" : ""
-              }`}
+            <div
+              key={`${datasetId}-${index}`}
+              className="animate-kpi-cascade"
+              style={{ animationDelay: `${index * 100}ms` }}
             >
-              <div className="flex items-center justify-between gap-2 text-sm font-medium text-slate-600 dark:text-gray-300">
-                <span className="flex items-center gap-2">
-                  <Icon className={`h-4 w-4 shrink-0 ${card.iconTint}`} aria-hidden />
-                  <MetricTooltip label={card.label} tip={card.tip} side="bottom" align="start" />
-                </span>
-                <ChevronRight
-                  className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none dark:text-gray-400"
-                  aria-hidden
-                />
-              </div>
-              <p className="mt-3 text-2xl font-semibold tabular-nums tracking-tight text-[#0F172A] dark:text-[#F3F4F6]">
-                {card.value}
-              </p>
-              <div className="mt-1 flex items-center justify-between gap-2">
-                <p className="text-sm text-slate-500 dark:text-gray-400">{card.hint}</p>
-                <span className="text-xs font-medium text-[#4F46E5] opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none dark:text-indigo-300">
-                  Breakdown
-                </span>
-              </div>
-            </button>
+              <button
+                type="button"
+                onClick={() => onSelectCard(selected ? null : card.key)}
+                onMouseMove={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+                  event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
+                }}
+                aria-expanded={selected}
+                className={`kpi-spotlight group h-full w-full cursor-pointer rounded-2xl border border-[#E2E8F0] border-l-4 bg-white p-4 text-left shadow-card transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:-translate-y-1 hover:border-indigo-300/80 hover:shadow-md active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-indigo-500/50 ${card.accent} ${
+                  selected ? "ring-2 ring-[#4F46E5] dark:ring-[#6366F1]" : ""
+                }`}
+              >
+                <div className="relative z-10 flex items-center justify-between gap-2 text-sm font-medium text-slate-600 dark:text-gray-300">
+                  <span className="flex items-center gap-2">
+                    <Icon className={`h-4 w-4 shrink-0 ${card.iconTint}`} aria-hidden />
+                    <MetricTooltip label={card.label} tip={card.tip} side="bottom" align="start" />
+                  </span>
+                  <ChevronRight
+                    className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none dark:text-gray-400"
+                    aria-hidden
+                  />
+                </div>
+                <p className="relative z-10 mt-3 text-2xl font-semibold tabular-nums tracking-tight text-[#0F172A] dark:text-[#F3F4F6]">
+                  {card.value}
+                </p>
+                <div className="relative z-10 mt-1 flex items-center justify-between gap-2">
+                  <p className="text-sm text-slate-500 dark:text-gray-400">{card.hint}</p>
+                  <span className="text-xs font-medium text-[#4F46E5] opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none dark:text-indigo-300">
+                    Breakdown
+                  </span>
+                </div>
+              </button>
+            </div>
           );
         })}
       </section>
@@ -163,9 +170,11 @@ export function KpiRow({
           }}
         >
           <aside
+            ref={drawerRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="kpi-drawer-title"
+            tabIndex={-1}
             className="animate-ss-slide-right flex h-full w-full max-w-xl flex-col border-l border-[#E2E8F0] bg-white shadow-2xl dark:border-[#374151] dark:bg-[#1F2937]"
           >
             <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4 dark:border-[#374151]">
@@ -185,7 +194,7 @@ export function KpiRow({
                 type="button"
                 onClick={() => onSelectCard(null)}
                 aria-label="Close KPI breakdown drawer"
-                className="rounded-lg p-1.5 text-slate-500 transition-colors duration-200 ease-out hover:bg-slate-100 hover:text-slate-900 motion-reduce:transition-none dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+                className="rounded-lg p-1.5 text-slate-500 transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:bg-slate-100 hover:text-slate-900 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
               >
                 <X className="h-5 w-5" aria-hidden />
               </button>
@@ -347,7 +356,7 @@ export function KpiRow({
               <button
                 type="button"
                 onClick={() => onSelectCard(null)}
-                className="rounded-lg border border-[#E2E8F0] px-3.5 py-2 text-sm font-medium text-[#0F172A] transition-colors duration-200 ease-out hover:bg-slate-50 motion-reduce:transition-none dark:border-[#374151] dark:text-[#F3F4F6] dark:hover:bg-gray-800"
+                className="rounded-lg border border-[#E2E8F0] px-3.5 py-2 text-sm font-medium text-[#0F172A] transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-[#374151] dark:text-[#F3F4F6] dark:hover:border-gray-500 dark:hover:bg-gray-800"
               >
                 Close
               </button>
@@ -361,7 +370,7 @@ export function KpiRow({
                   else if (target === "profit") onJumpToOptimizer();
                   else onJumpToOverviewAll();
                 }}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 ease-out hover:bg-indigo-700 motion-reduce:transition-none dark:bg-[#6366F1] dark:hover:bg-indigo-500"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:bg-indigo-700 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:bg-[#6366F1] dark:hover:bg-indigo-500"
               >
                 {activeDrawer === "inventory" && "Open Portfolio Overview"}
                 {activeDrawer === "alerts" && "Open Low-Stock View"}

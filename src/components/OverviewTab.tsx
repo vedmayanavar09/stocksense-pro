@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Search } from "lucide-react";
+import { BarChart3, Pencil, Search, Table2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   Area,
@@ -20,6 +20,7 @@ import { AbcBadge, NearExpiryBadge, StatusPill } from "./StatusPill";
 import { HeaderTooltip } from "./Tooltip";
 
 export type OverviewBucket = "all" | "low-stock" | "expiry" | "overstock" | "healthy";
+export type OverviewViewMode = "analytics" | "table";
 
 const STATUS_COLOR: Record<StockRiskStatus | "Near Expiry", string> = {
   Critical: "#EF4444",
@@ -61,6 +62,8 @@ function RunwayTooltip({ active, payload }: { active?: boolean; payload?: Array<
 
 interface OverviewTabProps {
   analyses: SkuAnalysis[];
+  view: OverviewViewMode;
+  onViewChange: (view: OverviewViewMode) => void;
   bucket: OverviewBucket;
   onBucketChange: (bucket: OverviewBucket) => void;
   onEditSku?: (sku: SkuItem) => void;
@@ -69,6 +72,8 @@ interface OverviewTabProps {
 
 export function OverviewTab({
   analyses,
+  view,
+  onViewChange,
   bucket,
   onBucketChange,
   onEditSku,
@@ -159,110 +164,177 @@ export function OverviewTab({
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 xl:grid-cols-5">
-        <section
-          className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-card transition-colors duration-200 ease-out hover:border-slate-300 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-gray-500 xl:col-span-3"
-          aria-label="Stockout runway by SKU"
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="Portfolio Overview views"
+          className="inline-flex rounded-xl border border-[#E2E8F0] bg-white p-1 shadow-card dark:border-[#374151] dark:bg-[#1F2937]"
         >
-          <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F3F4F6]">Stockout runway by SKU</h3>
-          <p className="mt-1 text-sm text-slate-500 dark:text-gray-400">
-            Days of cover at the simulated demand. Bars cap at 90 for scale. Zero-demand SKUs sit at the cap.
-          </p>
-          <div className="mt-3 h-80 overflow-x-auto">
-            <div className="h-full min-w-[680px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={runway} margin={{ top: 8, right: 8, left: 0, bottom: 36 }}>
-                  <CartesianGrid stroke={gridStroke} vertical={false} />
-                  <XAxis
-                    dataKey="label"
-                    interval={0}
-                    angle={-40}
-                    textAnchor="end"
-                    height={60}
-                    tick={{ fontSize: 11, fill: axisTickFill }}
-                  />
-                  <YAxis tick={{ fontSize: 11, fill: axisTickFill }} allowDecimals={false} />
-                  <RechartsTooltip content={<RunwayTooltip />} />
-                  <Bar dataKey="days" radius={[4, 4, 0, 0]}>
-                    {runway.map((point) => (
-                      <Cell key={point.label} fill={STATUS_COLOR[point.status]} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </section>
-
-        <div className="grid gap-4 xl:col-span-2">
-          <section
-            className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-card transition-colors duration-200 ease-out hover:border-slate-300 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-gray-500"
-            aria-label="Risk category breakdown"
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "analytics"}
+            onClick={() => onViewChange("analytics")}
+            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 sm:text-sm ${
+              view === "analytics"
+                ? "bg-[#4F46E5] text-white shadow-xs dark:bg-[#6366F1]"
+                : "text-slate-600 hover:bg-slate-50 hover:text-[#0F172A] dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-[#F3F4F6]"
+            }`}
           >
-            <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F3F4F6]">Risk category breakdown</h3>
-            <p className="text-xs text-slate-500 dark:text-gray-400">
-              Stock-level statuses plus independent 30-day Near Expiry count.
-            </p>
-            <div className="mt-2 h-40">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={riskCounts} layout="vertical" margin={{ top: 0, right: 12, left: 8, bottom: 0 }}>
-                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: axisTickFill }} />
-                  <YAxis type="category" dataKey="status" width={92} tick={{ fontSize: 11, fill: axisTickFill }} />
-                  <RechartsTooltip
-                    contentStyle={chartTooltipStyle}
-                    labelStyle={{ color: darkMode ? "#F3F4F6" : "#0F172A", fontWeight: 600 }}
-                    itemStyle={{ color: darkMode ? "#D1D5DB" : "#334155" }}
-                    formatter={(value) => [`${value} SKUs`, "Count"]}
-                  />
-                  <Bar dataKey="count" radius={[0, 4, 4, 0]}>
-                    {riskCounts.map((point) => (
-                      <Cell key={point.status} fill={STATUS_COLOR[point.status]} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </section>
-
-          <section
-            className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-card transition-colors duration-200 ease-out hover:border-slate-300 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-gray-500"
-            aria-label="Seven day demand trend"
+            <BarChart3 className="h-4 w-4" aria-hidden />
+            <span>Visual Analytics</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "table"}
+            onClick={() => onViewChange("table")}
+            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 sm:text-sm ${
+              view === "table"
+                ? "bg-[#4F46E5] text-white shadow-xs dark:bg-[#6366F1]"
+                : "text-slate-600 hover:bg-slate-50 hover:text-[#0F172A] dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-[#F3F4F6]"
+            }`}
           >
-            <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F3F4F6]">7-day demand trend</h3>
-            <p className="text-sm text-slate-500 dark:text-gray-400">
-              Units sold across the catalogue, oldest day to latest.
-            </p>
-            <div className="mt-2 h-36">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={trend} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                  <CartesianGrid stroke={gridStroke} vertical={false} />
-                  <XAxis dataKey="day" tick={{ fontSize: 11, fill: axisTickFill }} />
-                  <YAxis tick={{ fontSize: 11, fill: axisTickFill }} allowDecimals={false} width={36} />
-                  <RechartsTooltip
-                    contentStyle={chartTooltipStyle}
-                    labelStyle={{ color: darkMode ? "#F3F4F6" : "#0F172A", fontWeight: 600 }}
-                    itemStyle={{ color: darkMode ? "#D1D5DB" : "#334155" }}
-                    formatter={(value) => [`${formatNumber(Number(value), 0)} units`, "Sold"]}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="units"
-                    stroke={darkMode ? "#818CF8" : "#4F46E5"}
-                    fill={darkMode ? "rgba(99, 102, 241, 0.2)" : "#E0E7FF"}
-                    strokeWidth={2}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </section>
+            <Table2 className="h-4 w-4" aria-hidden />
+            <span className="tabular-nums">SKU Risk Table ({analyses.length})</span>
+          </button>
         </div>
+
+        {view === "analytics" ? (
+          <p className="text-xs text-slate-500 dark:text-gray-400">
+            Showing 3 visual diagnostics · Switch to SKU Risk Table to search or edit rows
+          </p>
+        ) : (
+          <p className="text-xs text-slate-500 dark:text-gray-400">
+            Showing {filtered.length} of {analyses.length} SKUs
+          </p>
+        )}
       </div>
 
-      <section
-        id="overview-sku-table"
-        className="scroll-mt-24 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-card dark:border-[#374151] dark:bg-[#1F2937]"
-        aria-label="SKU risk table"
-      >
+      {view === "analytics" ? (
+        <div role="tabpanel" aria-label="Visual Analytics" className="grid gap-5 xl:grid-cols-5">
+          <section
+            className="animate-kpi-enter rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-card transition-colors duration-200 ease-out hover:border-slate-300 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-gray-500 xl:col-span-3"
+            aria-label="Stockout runway by SKU"
+          >
+            <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F3F4F6]">Stockout runway by SKU</h3>
+            <p className="mt-1 text-sm text-slate-500 dark:text-gray-400">
+              Days of cover at the simulated demand. Bars cap at 90 for scale. Zero-demand SKUs sit at the cap.
+            </p>
+            <div className="mt-4 h-80 overflow-x-auto">
+              <div className="h-full min-w-[680px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={runway} margin={{ top: 8, right: 8, left: 0, bottom: 36 }}>
+                    <CartesianGrid stroke={gridStroke} vertical={false} />
+                    <XAxis
+                      dataKey="label"
+                      interval={0}
+                      angle={-40}
+                      textAnchor="end"
+                      height={60}
+                      tick={{ fontSize: 11, fill: axisTickFill }}
+                    />
+                    <YAxis tick={{ fontSize: 11, fill: axisTickFill }} allowDecimals={false} />
+                    <RechartsTooltip content={<RunwayTooltip />} />
+                    <Bar
+                      dataKey="days"
+                      radius={[4, 4, 0, 0]}
+                      isAnimationActive={true}
+                      animationBegin={0}
+                      animationDuration={650}
+                      animationEasing="ease-out"
+                    >
+                      {runway.map((point) => (
+                        <Cell key={point.label} fill={STATUS_COLOR[point.status]} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </section>
+
+          <div className="grid gap-5 xl:col-span-2">
+            <section
+              className="animate-kpi-enter rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-card transition-colors duration-200 ease-out hover:border-slate-300 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-gray-500"
+              aria-label="Risk category breakdown"
+            >
+              <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F3F4F6]">Risk category breakdown</h3>
+              <p className="text-xs text-slate-500 dark:text-gray-400">
+                Stock-level statuses plus independent 30-day Near Expiry count.
+              </p>
+              <div className="mt-3 h-40">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={riskCounts} layout="vertical" margin={{ top: 0, right: 12, left: 8, bottom: 0 }}>
+                    <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: axisTickFill }} />
+                    <YAxis type="category" dataKey="status" width={92} tick={{ fontSize: 11, fill: axisTickFill }} />
+                    <RechartsTooltip
+                      contentStyle={chartTooltipStyle}
+                      labelStyle={{ color: darkMode ? "#F3F4F6" : "#0F172A", fontWeight: 600 }}
+                      itemStyle={{ color: darkMode ? "#D1D5DB" : "#334155" }}
+                      formatter={(value) => [`${value} SKUs`, "Count"]}
+                    />
+                    <Bar
+                      dataKey="count"
+                      radius={[0, 4, 4, 0]}
+                      isAnimationActive={true}
+                      animationBegin={0}
+                      animationDuration={650}
+                      animationEasing="ease-out"
+                    >
+                      {riskCounts.map((point) => (
+                        <Cell key={point.status} fill={STATUS_COLOR[point.status]} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+
+            <section
+              className="animate-kpi-enter rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-card transition-colors duration-200 ease-out hover:border-slate-300 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-gray-500"
+              aria-label="Seven day demand trend"
+            >
+              <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F3F4F6]">7-day demand trend</h3>
+              <p className="text-sm text-slate-500 dark:text-gray-400">
+                Units sold across the catalogue, oldest day to latest.
+              </p>
+              <div className="mt-3 h-36">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={trend} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <CartesianGrid stroke={gridStroke} vertical={false} />
+                    <XAxis dataKey="day" tick={{ fontSize: 11, fill: axisTickFill }} />
+                    <YAxis tick={{ fontSize: 11, fill: axisTickFill }} allowDecimals={false} width={36} />
+                    <RechartsTooltip
+                      contentStyle={chartTooltipStyle}
+                      labelStyle={{ color: darkMode ? "#F3F4F6" : "#0F172A", fontWeight: 600 }}
+                      itemStyle={{ color: darkMode ? "#D1D5DB" : "#334155" }}
+                      formatter={(value) => [`${formatNumber(Number(value), 0)} units`, "Sold"]}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="units"
+                      stroke={darkMode ? "#818CF8" : "#4F46E5"}
+                      fill={darkMode ? "rgba(99, 102, 241, 0.2)" : "#E0E7FF"}
+                      strokeWidth={2}
+                      isAnimationActive={true}
+                      animationBegin={0}
+                      animationDuration={650}
+                      animationEasing="ease-out"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+          </div>
+        </div>
+      ) : (
+        <section
+          id="overview-sku-table"
+          role="tabpanel"
+          className="animate-kpi-enter scroll-mt-24 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-card dark:border-[#374151] dark:bg-[#1F2937]"
+          aria-label="SKU risk table"
+        >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F3F4F6]">SKU risk table</h3>
@@ -310,10 +382,10 @@ export function OverviewTab({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onBucketChange(pill.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors duration-200 ease-out motion-reduce:transition-none ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 ${
                   active
                     ? "bg-[#4F46E5] text-white dark:bg-[#6366F1]"
-                    : "border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:bg-slate-100 dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:bg-gray-800"
+                    : "border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-slate-300 hover:bg-slate-100 dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:border-gray-500 dark:hover:bg-gray-800"
                 }`}
               >
                 <span>{pill.label}</span>
@@ -420,7 +492,7 @@ export function OverviewTab({
                 filtered.map((row) => (
                   <tr
                     key={row.sku.id}
-                    className="border-b border-slate-100 align-top transition-colors duration-200 ease-out hover:bg-slate-50/80 motion-reduce:transition-none dark:border-[#374151]/70 dark:hover:bg-gray-800/60"
+                    className="border-b border-slate-100 align-top transition-colors duration-150 ease-out hover:bg-indigo-50/40 motion-reduce:transition-none dark:border-[#374151]/70 dark:hover:bg-gray-800/70"
                   >
                     <td className="sticky left-0 bg-white py-3 pr-3 font-semibold tabular-nums text-[#0F172A] dark:bg-[#1F2937] dark:text-[#F3F4F6]">
                       {row.sku.sku}
@@ -461,7 +533,7 @@ export function OverviewTab({
                           type="button"
                           onClick={() => onEditSku(row.sku)}
                           aria-label={`Edit ${row.sku.sku}`}
-                          className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] px-2 py-1 text-xs font-medium text-[#0F172A] transition-colors duration-200 ease-out hover:bg-slate-50 motion-reduce:transition-none dark:border-[#374151] dark:text-[#F3F4F6] dark:hover:bg-gray-700"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] px-2 py-1 text-xs font-medium text-[#0F172A] transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:border-indigo-300 hover:bg-slate-50 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-[#374151] dark:text-[#F3F4F6] dark:hover:border-indigo-500/60 dark:hover:bg-gray-700"
                         >
                           <Pencil className="h-3 w-3" aria-hidden />
                           Edit
@@ -474,7 +546,8 @@ export function OverviewTab({
             </tbody>
           </table>
         </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

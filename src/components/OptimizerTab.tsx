@@ -114,7 +114,7 @@ export function OptimizerTab({
                 <button
                   type="button"
                   onClick={() => onBudgetChange(Math.ceil(totalDemandCost))}
-                  className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-medium text-[#0F172A] transition-colors duration-200 ease-out hover:bg-slate-50 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:bg-gray-800"
+                  className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-medium text-[#0F172A] transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:border-gray-500 dark:hover:bg-gray-800"
                 >
                   Fund 100% ({formatINR(Math.ceil(totalDemandCost))})
                 </button>
@@ -125,7 +125,7 @@ export function OptimizerTab({
                 type="button"
                 onClick={() => onBudgetChange(defaultBudget)}
                 disabled={budget === defaultBudget}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-medium text-[#0F172A] transition-colors duration-200 ease-out hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:bg-gray-800"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-medium text-[#0F172A] transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:border-gray-500 dark:hover:bg-gray-800"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden />
                 Reset ({formatINR(defaultBudget)})
@@ -192,7 +192,7 @@ export function OptimizerTab({
             </p>
             <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-gray-700">
               <div
-                className="h-full rounded-full bg-[#4F46E5] transition-all duration-200 ease-out motion-reduce:transition-none dark:bg-[#6366F1]"
+                className="h-full rounded-full bg-[#4F46E5] transition-[width] duration-200 ease-out motion-reduce:transition-none dark:bg-[#6366F1]"
                 style={{ width: `${utilizationPct}%` }}
               />
             </div>
@@ -262,7 +262,7 @@ export function OptimizerTab({
               type="button"
               onClick={onExportPurchaseOrder}
               disabled={optimizer.orders.length === 0}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#4F46E5] px-3.5 py-2 text-sm font-semibold text-white transition-colors duration-200 ease-out hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none dark:bg-[#6366F1] dark:hover:bg-indigo-500"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#4F46E5] px-3.5 py-2 text-sm font-semibold text-white transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:bg-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 dark:bg-[#6366F1] dark:hover:bg-indigo-500"
             >
               <Download className="h-4 w-4" aria-hidden />
               Export Purchase Order CSV
@@ -359,7 +359,7 @@ export function OptimizerTab({
                   return (
                     <tr
                       key={order.skuId}
-                      className="border-b border-slate-100 align-top transition-colors duration-200 ease-out hover:bg-slate-50/80 motion-reduce:transition-none dark:border-[#374151]/70 dark:hover:bg-gray-800/60"
+                      className="border-b border-slate-100 align-top transition-colors duration-150 ease-out hover:bg-indigo-50/40 motion-reduce:transition-none dark:border-[#374151]/70 dark:hover:bg-gray-800/70"
                     >
                       <td className="sticky left-0 bg-white py-3 pr-3 font-semibold tabular-nums text-[#0F172A] dark:bg-[#1F2937] dark:text-[#F3F4F6]">
                         {order.sku}
@@ -440,7 +440,7 @@ export function OptimizerTab({
               <button
                 type="button"
                 onClick={onExportDeferred}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-medium text-[#0F172A] transition-colors duration-200 ease-out hover:bg-slate-50 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:bg-gray-800"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-medium text-[#0F172A] transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:border-gray-500 dark:hover:bg-gray-800"
               >
                 <Download className="h-4 w-4" aria-hidden />
                 Export Deferred CSV
@@ -506,7 +506,7 @@ export function OptimizerTab({
                   return (
                     <tr
                       key={item.skuId}
-                      className="border-b border-slate-100 align-top transition-colors duration-200 ease-out hover:bg-slate-50/80 motion-reduce:transition-none dark:border-[#374151]/70 dark:hover:bg-gray-800/60"
+                      className="border-b border-slate-100 align-top transition-colors duration-150 ease-out hover:bg-indigo-50/40 motion-reduce:transition-none dark:border-[#374151]/70 dark:hover:bg-gray-800/70"
                     >
                       <td className="sticky left-0 bg-white py-3 pr-3 font-semibold tabular-nums text-[#0F172A] dark:bg-[#1F2937] dark:text-[#F3F4F6]">
                         {item.sku}

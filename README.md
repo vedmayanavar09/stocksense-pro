@@ -82,7 +82,7 @@ Small and mid-sized retail and industrial businesses (neighbourhood pharmacies, 
 | **Styling & UX** | Tailwind CSS (calm Light/Dark themes), Lucide React icons, custom portal `<Tooltip>` |
 | **Data Visualization** | Recharts (Stockout Runway Bar Chart, Risk Category Breakdown, 7-Day Demand Trend Area Chart) |
 | **Validation & Storage** | Strict client-side CSV & SKU draft validation (`src/lib/validation.ts`), `localStorage` persistence |
-| **Automated Testing** | Vitest (`src/lib/engine.test.ts` — 23 passing unit tests covering forecasting, optimizer, rescue, and edge cases) |
+| **Automated Testing** | Vitest (`src/lib/engine.test.ts` — 35 passing unit tests covering forecasting, optimizer, rescue, and edge cases) |
 | **Deployment** | Vercel (zero external API keys, zero paid databases, instant edge delivery) |
 
 ---
@@ -108,7 +108,7 @@ cd stocksense-pro
 # 2. Install dependencies
 npm install
 
-# 3. Run the automated unit test suite (23 tests)
+# 3. Run the automated unit test suite (35 tests)
 npm test
 
 # 4. Start the local development server

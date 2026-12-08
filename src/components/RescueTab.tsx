@@ -129,7 +129,7 @@ function ClearanceCard({
 
   return (
     <article
-      className={`flex flex-col justify-between rounded-2xl border border-[#E2E8F0] border-t-4 bg-white p-4 shadow-card transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-gray-500 ${meta.borderClass}`}
+      className={`flex flex-col justify-between rounded-2xl border border-[#E2E8F0] border-t-4 bg-white p-4 shadow-card transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:border-indigo-300/80 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-indigo-500/50 ${meta.borderClass}`}
     >
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -153,7 +153,7 @@ function ClearanceCard({
             <button
               type="button"
               onClick={() => onChangeOverride({ discountPercent: plan.discountPercent, applied: plan.isApplied })}
-              className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:border-[#374151] dark:bg-[#111827] dark:text-gray-300 dark:hover:bg-gray-800"
+              className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-xs font-medium text-slate-600 transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:bg-slate-100 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-[#374151] dark:bg-[#111827] dark:text-gray-300 dark:hover:bg-gray-800"
               title="Reset discount back to AI suggested markdown"
             >
               <RotateCcw className="h-3 w-3" aria-hidden />
@@ -171,7 +171,7 @@ function ClearanceCard({
               <button
                 type="button"
                 onClick={() => onEditSku(plan.skuId)}
-                className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-[#4F46E5] transition-colors duration-200 ease-out hover:bg-slate-100 motion-reduce:transition-none dark:text-indigo-300 dark:hover:bg-gray-700"
+                className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-[#4F46E5] transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:bg-slate-100 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 dark:text-indigo-300 dark:hover:bg-gray-700"
               >
                 <Pencil className="h-3 w-3" aria-hidden />
                 Edit SKU
@@ -208,7 +208,7 @@ function ClearanceCard({
                 onClick={() => setDiscount(plan.activeDiscount - 5)}
                 disabled={plan.activeDiscount <= 0}
                 aria-label={`Decrease markdown for ${plan.sku} by 5 percent`}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-[#374151] dark:bg-[#1F2937] dark:text-gray-200 dark:hover:bg-gray-700"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-slate-700 transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:bg-slate-100 active:scale-[0.98] disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-[#374151] dark:bg-[#1F2937] dark:text-gray-200 dark:hover:bg-gray-700"
               >
                 <Minus className="h-3.5 w-3.5" aria-hidden />
               </button>
@@ -232,7 +232,7 @@ function ClearanceCard({
                 onClick={() => setDiscount(plan.activeDiscount + 5)}
                 disabled={plan.activeDiscount >= 70}
                 aria-label={`Increase markdown for ${plan.sku} by 5 percent`}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-[#374151] dark:bg-[#1F2937] dark:text-gray-200 dark:hover:bg-gray-700"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-slate-700 transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:bg-slate-100 active:scale-[0.98] disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-[#374151] dark:bg-[#1F2937] dark:text-gray-200 dark:hover:bg-gray-700"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden />
               </button>
@@ -285,10 +285,10 @@ function ClearanceCard({
               applied: !plan.isApplied,
             })
           }
-          className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ease-out motion-reduce:transition-none ${
+          className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 ${
             plan.isApplied
               ? "border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700 dark:border-emerald-500 dark:bg-emerald-600 dark:hover:bg-emerald-500"
-              : "border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-slate-50 dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:bg-gray-800"
+              : "border-[#E2E8F0] bg-white text-[#0F172A] hover:border-slate-300 hover:bg-slate-50 dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:border-gray-500 dark:hover:bg-gray-800"
           }`}
         >
           <Check className="h-3.5 w-3.5" aria-hidden />
@@ -306,6 +306,7 @@ export function RescueTab({
   onChangeOverride,
   onEditSku,
 }: RescueTabProps) {
+  const [markdownAnnouncement, setMarkdownAnnouncement] = useState("");
   const { nearExpiryPlans, deadStockPlans, totals, topRecovery } = useMemo(() => {
     const enriched: EnrichedRescuePlan[] = plans.map((plan) => {
       const override = overrides[plan.skuId];
@@ -360,9 +361,25 @@ export function RescueTab({
     };
   }, [plans, overrides, sellingPriceById]);
 
+  function handleCardOverride(plan: EnrichedRescuePlan, next: RescueMarkdownOverride) {
+    if (next.applied !== plan.isApplied) {
+      const pct = next.discountPercent ?? plan.activeDiscount;
+      setMarkdownAnnouncement(
+        next.applied
+          ? `Applied ${pct}% markdown for ${plan.sku} (${plan.name}).`
+          : `Removed active markdown for ${plan.sku} (${plan.name}).`,
+      );
+    }
+    onChangeOverride(plan.skuId, next);
+  }
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs text-slate-600 shadow-card dark:border-[#374151] dark:bg-[#1F2937] dark:text-gray-300 sm:text-sm">
+    <>
+      <div className="sr-only" role="status" aria-live="polite">
+        {markdownAnnouncement}
+      </div>
+      <div className="space-y-6">
+        <div className="flex items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs text-slate-600 shadow-card dark:border-[#374151] dark:bg-[#1F2937] dark:text-gray-300 sm:text-sm">
         <Sparkles className="h-4 w-4 shrink-0 text-[#4F46E5] dark:text-indigo-400" aria-hidden />
         <p>
           <strong className="font-semibold text-[#0F172A] dark:text-[#F3F4F6]">Smart Tip:</strong>{" "}
@@ -439,7 +456,7 @@ export function RescueTab({
             <p className="mt-1 text-lg font-semibold tabular-nums text-[#0F172A] dark:text-[#F3F4F6]">
               {nearExpiryPlans.length} near-expiry · {deadStockPlans.length} dead-stock
             </p>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-gray-400">
+            <p aria-live="polite" className="mt-0.5 text-xs text-slate-500 dark:text-gray-400">
               {totals.appliedCount} markdown{totals.appliedCount === 1 ? "" : "s"} confirmed active
             </p>
           </div>
@@ -494,7 +511,7 @@ export function RescueTab({
                   <ClearanceCard
                     key={plan.skuId}
                     plan={plan}
-                    onChangeOverride={(next) => onChangeOverride(plan.skuId, next)}
+                    onChangeOverride={(next) => handleCardOverride(plan, next)}
                     onEditSku={onEditSku}
                   />
                 ))}
@@ -538,7 +555,7 @@ export function RescueTab({
                   <ClearanceCard
                     key={plan.skuId}
                     plan={plan}
-                    onChangeOverride={(next) => onChangeOverride(plan.skuId, next)}
+                    onChangeOverride={(next) => handleCardOverride(plan, next)}
                     onEditSku={onEditSku}
                   />
                 ))}
@@ -547,6 +564,7 @@ export function RescueTab({
           </section>
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 }

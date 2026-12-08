@@ -159,21 +159,23 @@ export function SimulatorPanel({
               </div>
             </div>
             <div className="flex items-center gap-2">
-              {scenarioOn ? (
-                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-900/60 dark:text-amber-200">
-                  Scenario active
-                </span>
-              ) : (
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:bg-[#111827] dark:text-gray-300">
-                  Baseline
-                </span>
-              )}
+              <span role="status" aria-live="polite">
+                {scenarioOn ? (
+                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-900/60 dark:text-amber-200">
+                    Scenario active
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:bg-[#111827] dark:text-gray-300">
+                    Baseline
+                  </span>
+                )}
+              </span>
               <Tooltip content="Reset demand surge and lead-time delay sliders back to baseline (0% and +0 days)." align="end">
                 <button
                   type="button"
                   onClick={onReset}
                   disabled={!scenarioOn}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A] transition-colors duration-200 ease-out hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:bg-gray-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A] transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:hover:border-gray-500 dark:hover:bg-gray-800"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden />
                   Reset
@@ -404,7 +406,7 @@ export function SimulatorPanel({
                 type="button"
                 onClick={() => onApplyScenario(recommendation.recDemandPct, recommendation.recLeadDelay)}
                 disabled={recommendedApplied}
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 ease-out hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none dark:bg-[#6366F1] dark:hover:bg-indigo-500"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:bg-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100 dark:bg-[#6366F1] dark:hover:bg-indigo-500"
               >
                 <Sparkles className="h-4 w-4 shrink-0" aria-hidden />
                 <span>{recommendedApplied ? "Recommended Scenario Active" : "Apply Recommended Scenario"}</span>
@@ -435,7 +437,7 @@ export function SimulatorPanel({
               {impactedRows.map(({ base, sim }) => (
                 <div
                   key={sim.sku.id}
-                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-[#374151] dark:bg-[#111827]"
+                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 transition-colors duration-150 ease-out hover:border-slate-300 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#111827] dark:hover:border-gray-500"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold tabular-nums text-slate-500 dark:text-gray-400">

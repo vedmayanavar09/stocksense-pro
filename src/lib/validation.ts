@@ -54,11 +54,31 @@ export interface SkuDraft {
 }
 
 const EMPTY_FILE = "The CSV file is empty. Add a header row and at least one SKU.";
+export const MAX_CSV_FILE_SIZE_BYTES = 2 * 1024 * 1024;
+const FORMULA_INJECTION_PREFIX = /^[=+\-@\t\r]/;
+
+export function validateCsvFileSize(byteLength: number, fileName?: string): string | null {
+  if (!Number.isFinite(byteLength) || byteLength < 0) {
+    return "The CSV file size could not be verified.";
+  }
+  if (byteLength > MAX_CSV_FILE_SIZE_BYTES) {
+    const sizeMb = (byteLength / (1024 * 1024)).toFixed(2);
+    const label = fileName ? `"${fileName}"` : "The CSV file";
+    return `${label} is ${sizeMb} MB, which exceeds the 2 MB maximum upload limit.`;
+  }
+  return null;
+}
+
+export function sanitizeCsvCell(value: string | number | null | undefined): string {
+  const text = value === null || value === undefined ? "" : String(value);
+  if (text === "") return "";
+  return FORMULA_INJECTION_PREFIX.test(text) ? `'${text}` : text;
+}
 
 function csvEscape(value: string | number | null | undefined): string {
-  const text = value === null || value === undefined ? "" : String(value);
-  if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
-  return text;
+  const safe = sanitizeCsvCell(value);
+  if (/[",\n\r]/.test(safe)) return `"${safe.replace(/"/g, '""')}"`;
+  return safe;
 }
 
 /** RFC-style CSV reader. Quoted commas, escaped quotes, and blank lines are handled. */
@@ -138,6 +158,9 @@ function slug(value: string): string {
 }
 
 export function parseSkuCsv(text: string): CsvParseResult {
+  const sizeError = validateCsvFileSize(new TextEncoder().encode(text).length);
+  if (sizeError) return { ok: false, skus: [], errors: [sizeError] };
+
   const table = parseCsvTable(text);
   if ("error" in table) return { ok: false, skus: [], errors: [table.error] };
 

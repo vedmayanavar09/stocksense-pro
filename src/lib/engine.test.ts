@@ -3,6 +3,8 @@ import { DATASETS, getDataset } from "./datasets";
 import {
   analyzePortfolio,
   buildRescuePlans,
+  clampDemandMultiplier,
+  clampLeadDelay,
   clearanceDiscountPercent,
   forecastDailyDemand,
   optimizeReorder,
@@ -108,6 +110,53 @@ describe("stockout edge cases", () => {
     const delayed = analyzePortfolio([item], { demandMultiplier: 1, leadTimeDelayDays: 7 }, AS_OF)[0];
     expect(delayed.adjustedLeadTime).toBe(normal.adjustedLeadTime + 7);
     expect(delayed.reorderPoint).toBeGreaterThan(normal.reorderPoint);
+  });
+
+  it("handles boundary simulator inputs (-30% demand, +100% surge, +14d delay) cleanly", () => {
+    const item = sku({ currentStock: 70, leadTimeDays: 5, dailySales: [10, 10, 10, 10, 10, 10, 10] });
+    const baseline = analyzePortfolio([item], BASE, AS_OF)[0];
+
+    // -30% slowdown (multiplier = 0.7)
+    const slowdown = analyzePortfolio([item], { demandMultiplier: 0.7, leadTimeDelayDays: 0 }, AS_OF)[0];
+    expect(slowdown.forecastDailyDemand).toBeCloseTo(baseline.forecastDailyDemand * 0.7, 5);
+    expect(slowdown.daysUntilStockout).toBeCloseTo(10, 5);
+    expect(slowdown.reorderPoint).toBeLessThan(baseline.reorderPoint);
+
+    // +100% festival surge (multiplier = 2.0)
+    const surge = analyzePortfolio([item], { demandMultiplier: 2, leadTimeDelayDays: 0 }, AS_OF)[0];
+    expect(surge.forecastDailyDemand).toBeCloseTo(baseline.forecastDailyDemand * 2, 5);
+    expect(surge.daysUntilStockout).toBeCloseTo(3.5, 5);
+    expect(surge.stockRiskStatus).toBe("Critical");
+
+    // +14d maximum supplier delay
+    const maxDelay = analyzePortfolio([item], { demandMultiplier: 1, leadTimeDelayDays: 14 }, AS_OF)[0];
+    expect(maxDelay.adjustedLeadTime).toBe(19);
+    expect(maxDelay.safetyDays).toBeCloseTo(19 * 0.4, 5);
+    expect(maxDelay.stockRiskStatus).toBe("Critical");
+
+    // Combined extremes across all sample datasets remain finite and within budget
+    for (const dataset of DATASETS) {
+      for (const params of [
+        { demandMultiplier: 0.7, leadTimeDelayDays: 0 },
+        { demandMultiplier: 2, leadTimeDelayDays: 14 },
+        { demandMultiplier: 0.7, leadTimeDelayDays: 14 },
+      ]) {
+        const rows = analyzePortfolio(dataset.skus, params, AS_OF);
+        for (const row of rows) {
+          expect(Number.isFinite(row.forecastDailyDemand)).toBe(true);
+          expect(Number.isFinite(row.reorderPoint)).toBe(true);
+          expect(Number.isFinite(row.dailyProfitAtRisk)).toBe(true);
+        }
+        const po = optimizeReorder(rows, 25000);
+        expect(Math.round(po.spent * 100)).toBeLessThanOrEqual(25000 * 100);
+      }
+    }
+
+    // Clamp guards protect against invalid negative/NaN simulator values
+    expect(clampDemandMultiplier(-0.5)).toBe(0);
+    expect(clampDemandMultiplier(Number.NaN)).toBe(0);
+    expect(clampLeadDelay(-4)).toBe(0);
+    expect(clampLeadDelay(Number.POSITIVE_INFINITY)).toBe(0);
   });
 });
 
