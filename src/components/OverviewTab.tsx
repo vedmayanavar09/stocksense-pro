@@ -15,7 +15,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatDays, formatINR, formatNumber, formatQty } from "@/lib/format";
-import type { SkuAnalysis, SkuItem, StockRiskStatus } from "@/lib/types";
+import type { DatasetId, SkuAnalysis, SkuItem, StockRiskStatus } from "@/lib/types";
 import { AbcBadge, NearExpiryBadge, StatusPill } from "./StatusPill";
 import { HeaderTooltip } from "./Tooltip";
 
@@ -60,7 +60,13 @@ function RunwayTooltip({ active, payload }: { active?: boolean; payload?: Array<
   );
 }
 
+function ChartPlaceholder() {
+  return <div className="h-full w-full rounded-xl bg-slate-100/70 dark:bg-gray-800/40" aria-hidden />;
+}
+
 interface OverviewTabProps {
+  datasetId?: DatasetId;
+  mounted?: boolean;
   analyses: SkuAnalysis[];
   view: OverviewViewMode;
   onViewChange: (view: OverviewViewMode) => void;
@@ -71,6 +77,8 @@ interface OverviewTabProps {
 }
 
 export function OverviewTab({
+  datasetId = "medcare",
+  mounted = true,
   analyses,
   view,
   onViewChange,
@@ -214,7 +222,7 @@ export function OverviewTab({
       {view === "analytics" ? (
         <div role="tabpanel" aria-label="Visual Analytics" className="grid gap-5 xl:grid-cols-5">
           <section
-            className="animate-kpi-enter rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-card transition-colors duration-200 ease-out hover:border-slate-300 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-gray-500 xl:col-span-3"
+            className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-card transition-colors duration-200 ease-out hover:border-slate-300 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-gray-500 xl:col-span-3"
             aria-label="Stockout runway by SKU"
           >
             <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F3F4F6]">Stockout runway by SKU</h3>
@@ -223,40 +231,44 @@ export function OverviewTab({
             </p>
             <div className="mt-4 h-80 overflow-x-auto">
               <div className="h-full min-w-[680px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={runway} margin={{ top: 8, right: 8, left: 0, bottom: 36 }}>
-                    <CartesianGrid stroke={gridStroke} vertical={false} />
-                    <XAxis
-                      dataKey="label"
-                      interval={0}
-                      angle={-40}
-                      textAnchor="end"
-                      height={60}
-                      tick={{ fontSize: 11, fill: axisTickFill }}
-                    />
-                    <YAxis tick={{ fontSize: 11, fill: axisTickFill }} allowDecimals={false} />
-                    <RechartsTooltip content={<RunwayTooltip />} />
-                    <Bar
-                      dataKey="days"
-                      radius={[4, 4, 0, 0]}
-                      isAnimationActive={true}
-                      animationBegin={0}
-                      animationDuration={650}
-                      animationEasing="ease-out"
-                    >
-                      {runway.map((point) => (
-                        <Cell key={point.label} fill={STATUS_COLOR[point.status]} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+                {mounted ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart key={datasetId} data={runway} margin={{ top: 8, right: 8, left: 0, bottom: 36 }}>
+                      <CartesianGrid stroke={gridStroke} vertical={false} />
+                      <XAxis
+                        dataKey="label"
+                        interval={0}
+                        angle={-40}
+                        textAnchor="end"
+                        height={60}
+                        tick={{ fontSize: 11, fill: axisTickFill }}
+                      />
+                      <YAxis tick={{ fontSize: 11, fill: axisTickFill }} allowDecimals={false} />
+                      <RechartsTooltip content={<RunwayTooltip />} />
+                      <Bar
+                        dataKey="days"
+                        radius={[4, 4, 0, 0]}
+                        isAnimationActive={true}
+                        animationBegin={0}
+                        animationDuration={700}
+                        animationEasing="ease-out"
+                      >
+                        {runway.map((point) => (
+                          <Cell key={point.label} fill={STATUS_COLOR[point.status]} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <ChartPlaceholder />
+                )}
               </div>
             </div>
           </section>
 
           <div className="grid gap-5 xl:col-span-2">
             <section
-              className="animate-kpi-enter rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-card transition-colors duration-200 ease-out hover:border-slate-300 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-gray-500"
+              className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-card transition-colors duration-200 ease-out hover:border-slate-300 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-gray-500"
               aria-label="Risk category breakdown"
             >
               <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F3F4F6]">Risk category breakdown</h3>
@@ -264,35 +276,44 @@ export function OverviewTab({
                 Stock-level statuses plus independent 30-day Near Expiry count.
               </p>
               <div className="mt-3 h-40">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={riskCounts} layout="vertical" margin={{ top: 0, right: 12, left: 8, bottom: 0 }}>
-                    <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: axisTickFill }} />
-                    <YAxis type="category" dataKey="status" width={92} tick={{ fontSize: 11, fill: axisTickFill }} />
-                    <RechartsTooltip
-                      contentStyle={chartTooltipStyle}
-                      labelStyle={{ color: darkMode ? "#F3F4F6" : "#0F172A", fontWeight: 600 }}
-                      itemStyle={{ color: darkMode ? "#D1D5DB" : "#334155" }}
-                      formatter={(value) => [`${value} SKUs`, "Count"]}
-                    />
-                    <Bar
-                      dataKey="count"
-                      radius={[0, 4, 4, 0]}
-                      isAnimationActive={true}
-                      animationBegin={0}
-                      animationDuration={650}
-                      animationEasing="ease-out"
+                {mounted ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      key={datasetId}
+                      data={riskCounts}
+                      layout="vertical"
+                      margin={{ top: 0, right: 12, left: 8, bottom: 0 }}
                     >
-                      {riskCounts.map((point) => (
-                        <Cell key={point.status} fill={STATUS_COLOR[point.status]} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+                      <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: axisTickFill }} />
+                      <YAxis type="category" dataKey="status" width={92} tick={{ fontSize: 11, fill: axisTickFill }} />
+                      <RechartsTooltip
+                        contentStyle={chartTooltipStyle}
+                        labelStyle={{ color: darkMode ? "#F3F4F6" : "#0F172A", fontWeight: 600 }}
+                        itemStyle={{ color: darkMode ? "#D1D5DB" : "#334155" }}
+                        formatter={(value) => [`${value} SKUs`, "Count"]}
+                      />
+                      <Bar
+                        dataKey="count"
+                        radius={[0, 4, 4, 0]}
+                        isAnimationActive={true}
+                        animationBegin={0}
+                        animationDuration={700}
+                        animationEasing="ease-out"
+                      >
+                        {riskCounts.map((point) => (
+                          <Cell key={point.status} fill={STATUS_COLOR[point.status]} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <ChartPlaceholder />
+                )}
               </div>
             </section>
 
             <section
-              className="animate-kpi-enter rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-card transition-colors duration-200 ease-out hover:border-slate-300 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-gray-500"
+              className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-card transition-colors duration-200 ease-out hover:border-slate-300 motion-reduce:transition-none dark:border-[#374151] dark:bg-[#1F2937] dark:hover:border-gray-500"
               aria-label="Seven day demand trend"
             >
               <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F3F4F6]">7-day demand trend</h3>
@@ -300,30 +321,34 @@ export function OverviewTab({
                 Units sold across the catalogue, oldest day to latest.
               </p>
               <div className="mt-3 h-36">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={trend} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                    <CartesianGrid stroke={gridStroke} vertical={false} />
-                    <XAxis dataKey="day" tick={{ fontSize: 11, fill: axisTickFill }} />
-                    <YAxis tick={{ fontSize: 11, fill: axisTickFill }} allowDecimals={false} width={36} />
-                    <RechartsTooltip
-                      contentStyle={chartTooltipStyle}
-                      labelStyle={{ color: darkMode ? "#F3F4F6" : "#0F172A", fontWeight: 600 }}
-                      itemStyle={{ color: darkMode ? "#D1D5DB" : "#334155" }}
-                      formatter={(value) => [`${formatNumber(Number(value), 0)} units`, "Sold"]}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="units"
-                      stroke={darkMode ? "#818CF8" : "#4F46E5"}
-                      fill={darkMode ? "rgba(99, 102, 241, 0.2)" : "#E0E7FF"}
-                      strokeWidth={2}
-                      isAnimationActive={true}
-                      animationBegin={0}
-                      animationDuration={650}
-                      animationEasing="ease-out"
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                {mounted ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart key={datasetId} data={trend} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                      <CartesianGrid stroke={gridStroke} vertical={false} />
+                      <XAxis dataKey="day" tick={{ fontSize: 11, fill: axisTickFill }} />
+                      <YAxis tick={{ fontSize: 11, fill: axisTickFill }} allowDecimals={false} width={36} />
+                      <RechartsTooltip
+                        contentStyle={chartTooltipStyle}
+                        labelStyle={{ color: darkMode ? "#F3F4F6" : "#0F172A", fontWeight: 600 }}
+                        itemStyle={{ color: darkMode ? "#D1D5DB" : "#334155" }}
+                        formatter={(value) => [`${formatNumber(Number(value), 0)} units`, "Sold"]}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="units"
+                        stroke={darkMode ? "#818CF8" : "#4F46E5"}
+                        fill={darkMode ? "rgba(99, 102, 241, 0.2)" : "#E0E7FF"}
+                        strokeWidth={2}
+                        isAnimationActive={true}
+                        animationBegin={0}
+                        animationDuration={700}
+                        animationEasing="ease-out"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <ChartPlaceholder />
+                )}
               </div>
             </section>
           </div>

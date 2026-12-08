@@ -12,6 +12,7 @@ export type KpiCardKey = "inventory" | "alerts" | "risk" | "profit";
 
 interface KpiRowProps {
   datasetId: DatasetId;
+  mounted?: boolean;
   kpis: KpiSummary;
   activeDrawer: KpiCardKey | null;
   onSelectCard: (key: KpiCardKey | null) => void;
@@ -26,6 +27,7 @@ interface KpiRowProps {
 
 export function KpiRow({
   datasetId,
+  mounted = true,
   kpis,
   activeDrawer,
   onSelectCard,
@@ -113,15 +115,19 @@ export function KpiRow({
 
   return (
     <>
-      <section key={datasetId} aria-label="KPI summary" className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+      <section
+        key={mounted ? datasetId : "initial"}
+        aria-label="KPI summary"
+        className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4"
+      >
         {cards.map((card, index) => {
           const Icon = card.icon;
           const selected = activeDrawer === card.key;
           return (
             <div
-              key={`${datasetId}-${index}`}
-              className="animate-kpi-cascade"
-              style={{ animationDelay: `${index * 100}ms` }}
+              key={mounted ? `${datasetId}-${index}` : `initial-${index}`}
+              className={mounted ? "animate-kpi-cascade" : "opacity-0 motion-reduce:opacity-100"}
+              style={mounted ? { animationDelay: `${index * 100}ms` } : undefined}
             >
               <button
                 type="button"

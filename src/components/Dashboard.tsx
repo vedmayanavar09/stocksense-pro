@@ -18,6 +18,7 @@ import { TopBar } from "./TopBar";
 
 /** Anchor date matching the 7-day sample sales window (ending Mon 7 Dec 2026). */
 const AS_OF_DATE = "2026-12-07";
+const DEFAULT_DATASET_ID: DatasetId = "medcare";
 const THEME_STORAGE_KEY = "stocksense-pro-theme";
 const RESCUE_STORAGE_KEY = "stocksense-pro-rescue-v1";
 
@@ -53,9 +54,9 @@ function downloadCsv(filename: string, content: string): void {
 }
 
 export function Dashboard() {
-  const [activeDatasetId, setActiveDatasetId] = useState<DatasetId>("medcare");
+  const [activeDatasetId, setActiveDatasetId] = useState<DatasetId>(DEFAULT_DATASET_ID);
   const [overrides, setOverrides] = useState<Partial<Record<DatasetId, SkuItem[]>>>({});
-  const [hydrated, setHydrated] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   const [darkMode, setDarkMode] = useState(false);
   const [themeHydrated, setThemeHydrated] = useState(false);
@@ -82,16 +83,20 @@ export function Dashboard() {
   useEffect(() => {
     const saved = loadAppState();
     if (saved) {
-      setActiveDatasetId(saved.activeDatasetId);
-      setOverrides(saved.overrides);
+      if (saved.activeDatasetId !== DEFAULT_DATASET_ID) {
+        setActiveDatasetId(saved.activeDatasetId);
+      }
+      if (Object.keys(saved.overrides).length > 0) {
+        setOverrides(saved.overrides);
+      }
     }
-    setHydrated(true);
+    setMounted(true);
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!mounted) return;
     saveAppState({ activeDatasetId, overrides });
-  }, [activeDatasetId, overrides, hydrated]);
+  }, [activeDatasetId, overrides, mounted]);
 
   useEffect(() => {
     try {
@@ -121,7 +126,7 @@ export function Dashboard() {
     try {
       const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
       const isDark = storedTheme === "dark";
-      setDarkMode(isDark);
+      if (isDark) setDarkMode(true);
       document.documentElement.classList.toggle("dark", isDark);
     } catch {
       document.documentElement.classList.remove("dark");
@@ -399,6 +404,7 @@ export function Dashboard() {
 
         <KpiRow
           datasetId={activeDatasetId}
+          mounted={mounted}
           kpis={kpis}
           activeDrawer={activeKpiDrawer}
           onSelectCard={setActiveKpiDrawer}
@@ -445,6 +451,8 @@ export function Dashboard() {
           <div key={activeTab} style={{ animationDelay: "0ms" }} className="animate-tab-fade">
             {activeTab === "overview" && (
               <OverviewTab
+                datasetId={activeDatasetId}
+                mounted={mounted}
                 analyses={analyses}
                 view={overviewView}
                 onViewChange={setOverviewView}
