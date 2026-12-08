@@ -485,6 +485,7 @@ export function Dashboard() {
             {activeTab === "optimizer" && (
               <OptimizerTab
                 optimizer={optimizer}
+                analyses={analyses}
                 budget={budget}
                 defaultBudget={defaultBudget}
                 nearExpiryById={nearExpiryById}
@@ -494,13 +495,13 @@ export function Dashboard() {
                     [activeDatasetId]: next,
                   }))
                 }
-                onExportPurchaseOrder={() => {
-                  downloadCsv(`${dataset.id}-purchase-order.csv`, purchaseOrderToCsv(optimizer.orders));
-                  setNotice(`Exported purchase order (${optimizer.orders.length} items).`);
+                onExportPurchaseOrder={(orders = optimizer.orders) => {
+                  downloadCsv(`${dataset.id}-purchase-order.csv`, purchaseOrderToCsv(orders));
+                  setNotice(`Exported purchase order (${orders.length} items).`);
                 }}
-                onExportDeferred={() => {
-                  downloadCsv(`${dataset.id}-deferred-reorders.csv`, deferredToCsv(optimizer.deferred));
-                  setNotice(`Exported deferred items (${optimizer.deferred.length} items).`);
+                onExportDeferred={(rows = optimizer.deferred) => {
+                  downloadCsv(`${dataset.id}-deferred-reorders.csv`, deferredToCsv(rows));
+                  setNotice(`Exported deferred items (${rows.length} items).`);
                 }}
               />
             )}
